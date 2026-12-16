@@ -1,0 +1,9 @@
+bin/
+third_party/
+data/tsplib/
+paper/*.aux
+paper/*.log
+paper/*.bbl
+paper/*.blg
+paper/*.out
+paper/*.toc

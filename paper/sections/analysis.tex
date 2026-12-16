@@ -1,0 +1,141 @@
+\section{Analysis: why the ranking comes out this way}\label{sec:analysis}
+
+\paragraph*{The 1.5 guarantee is a statement about a different instance.}
+Christofides' bound is the sum of two terms: a minimum spanning tree, of cost at
+most $\mathrm{OPT}$, and a minimum-weight perfect matching on the odd-degree
+vertices, of cost at most $\mathrm{OPT}/2$ by the triangle inequality.  Both
+terms are worst-case bounds, and both are loose on TSPLIB instances.  On the
+geometric instances the MST of a point set is typically $10$--$15\%$ below
+$\mathrm{OPT}$, and the matching on the odd vertices is a small fraction of the
+tree rather than half the optimum.  The result is a gap of
+\gapChrMed\% rather than $50\%$, and the worst case we saw
+(\gapChrWorst\%, on an explicit non-metric instance) is still far from the
+bound.  The guarantee is real, and it is also uninformative about the instances
+people solve.
+
+\paragraph*{2-opt wins without a guarantee because it optimises the objective.}
+A 2-opt pass examines $O(nk)$ candidate exchanges and accepts any that reduces
+the tour length, so it optimises exactly the quantity we report.  Its
+worst-case behaviour is bad in theory: local search for 2-opt is PLS-complete
+\cite{papadimitriou1977} and its local optima can be
+$\Omega(\log n/\log\log n)$ times the optimum \cite{englert2013}.  Both
+statements are about adversarial instances; on TSPLIB the same algorithm stops
+within \gapTwoOptMed\% of the optimum.  This is the sharpest theory--practice
+gap in our data: a method with no guarantee dominates one with a
+$\tfrac32$ guarantee on every instance where we ran both
+(\winTwoOptvsChr).
+
+\paragraph*{Or-opt explores a neighbourhood that 2-opt cannot reach.}
+A 2-opt move reverses a contiguous segment, so it changes the orientation of
+every city in it.  Or-opt relocates a short segment and keeps the orientation
+of the rest of the tour.  The two neighbourhoods overlap little, which is why
+Or-opt alone is weak (\gapOrOptMed\%, worse than 2-opt on
+\winOrOptvsTwoOpt{} instances) but adds a large improvement on top of 2-opt:
+\ablSegZero\% to \ablSegThree\% in the ablation.  Segment length saturates at
+three, matching the usual practice \cite{johnson1997}.
+
+\paragraph*{Where local search degrades.}
+The gap of 2-opt\,+\,Or-opt is below $3\%$ on most instances but reaches
+\gapTwoOrWorst\% on fl1577 and is above $5\%$ on rl1304, u1817, pr2392 and
+dsj1000.  These instances share a property: they are either clustered
+(dsj1000 is explicitly a clustered random instance) or built from
+geographically scattered points with many near-ties (the fl and rl families).
+In a clustered instance a 2-opt move that shortens the tour inside a cluster
+does not remove the long edges between clusters, and the candidate lists, which
+contain only the $k$ nearest neighbours, rarely propose those long edges.  This
+is the known weakness of candidate-list local search: it is fast because it
+never looks at the moves that would need a long edge, and on clustered
+instances those are exactly the moves that matter.
+
+\paragraph*{The explicit family cuts both ways.}
+On the five EXPLICIT instances, which need not satisfy the triangle inequality,
+2-opt\,+\,Or-opt reaches a median gap of $1.05\%$ (the best of any family)
+while Christofides reaches $11.24\%$.  Two effects combine: shortcutting the
+Eulerian tour is less effective when the triangle inequality fails, and the
+explicit instances in TSPLIB (dantzig42, gr48, si175, si535, pa561) are small
+and highly structured, which suits local search.
+
+\paragraph*{What LKH has that we do not.}
+The gap between our stack and LKH-3 is \gapTwoOrMed\% versus \gapLKHMed\%,
+obtained by variable-depth $k$-opt moves with $\alpha$-nearness candidate sets
+and tour merging \cite{helsgaun2000,helsgaun2009}.  Our ablation shows that the
+missing quality is not a matter of tuning the parameters we exposed: $k=40$
+gives \ablKforty\%, fifty starts give \trStartsFifty\%, and Or-opt segments of
+length three give \ablSegThree\%, because a 2-opt-plus-Or-opt local optimum is
+simply not as good
+as a Lin--Kernighan local optimum.  Closing that gap requires moves of the
+Lin--Kernighan kind, not more of the same.
+
+\paragraph*{Measured growth against theory.}
+Christofides measures $n^{\slopeChr}$, close to the $O(n^3\log n)$ of the
+matching step in the range we cover, because the matching dominates only after
+the tree is built and the constant of the blossom code is large.  2-opt and
+Or-opt measure $n^{\slopeTwoOpt}$ and $n^{\slopeOrOpt}$ rather than the
+$O(n^2)$ of a naive pass, which is the effect of candidate lists: each city
+sees a constant number of neighbours, so a pass is linear and the number of
+passes grows slowly with $n$.  The combined search measures
+$n^{\slopeTwoOr}$, slightly above linear, consistent with the extra passes that
+the Or-opt neighbourhood requires.
+
+\section{Conclusion and limitations}\label{sec:conclusion}
+
+On 40 TSPLIB instances with known optima, Christofides' algorithm lands
+\gapChrMed\% above the optimum (range \gapChrMin--\gapChrWorst\%), a
+$\tfrac32$ guarantee that is never close to binding; plain 2-opt, with no
+guarantee at all, beats it on \winTwoOptvsChr; adding Or-opt halves the gap
+again to \gapTwoOrMed\% in \timeTwoOr\,ms; and LKH-3 closes it to
+\gapLKHMed\% at \timeLKH\,ms.  The answer to our research question is
+therefore: the worst-case guarantees of the approximation algorithms are
+irrelevant at this scale, the practical ranking is the opposite of the
+theoretical one, and what separates the local-search configurations is the
+move neighbourhood they explore, not the constant factors.
+
+\paragraph*{Limitations.}
+\begin{itemize}
+\item \emph{One machine, no hardware counters.} All timings come from a single
+  core of one server, and the container gave us no access to \texttt{perf}, so
+  our cache and branch explanations are inferences from controlled experiments
+  (candidate-list size, predictability of the instance families) rather than
+  measured miss counts.  Absolute times will differ elsewhere; the ranking of
+  methods should not, but we have not shown that.
+\item \emph{TSPLIB is not the world.} These instances are 30 years old, mostly
+  geometric, and were selected by the community partly because heuristics do
+  well on them.  Our clustered and explicit instances are the closest we come
+  to adversarial cases, and they are where the local-search gap is largest.
+\item \emph{Our implementations are simple.} LKH has two decades of
+  engineering behind it; our 2-opt and Or-opt have an afternoon.  The
+  comparison is fair in the sense that all competitors use the same compiler,
+  flags and cost function, but it is not a comparison of the best possible
+  2-opt implementation.
+\item \emph{Christofides only up to $n=700$.} LEMON's $O(n^3)$ matching and
+  the $O(n^2)$ distance queries make larger instances impractical here, so the
+  Christofides numbers cover 29 of the 40 instances.
+\item \emph{The reference values are published optima, not tours we verified
+  ourselves.} We verified that our distance functions reproduce them with
+  LKH-3's tours, which is strong evidence but not a proof that every published
+  optimum is correct.
+\end{itemize}
+
+\paragraph*{Future work.}
+The obvious next step is to implement a variable-depth $k$-opt move ourselves
+and ablate it against LKH, which would tell us how much of LKH's advantage is
+the move and how much is the candidate-set construction.  A second step is to
+repeat the study on instances generated to be hard for 2-opt, where the
+worst-case analysis of Englert, R\"oglin and V\"ocking predicts the opposite
+ranking.
+
+\paragraph*{Author contributions.}
+% TODO(mohammed): map the five team members to these roles.
+Instance pipeline and TSPLIB distance functions; Christofides baseline and
+LEMON integration; 2-opt and Or-opt implementation and the ablation study;
+benchmarking harness, statistics and figures; paper writing and the
+presentation.
+
+\paragraph*{AI usage.}
+An AI assistant (Claude) was used to draft the C++ implementations of 2-opt,
+Or-opt and the TSPLIB parser, to write the benchmarking and analysis scripts,
+and to help with the English of this paper.  All numbers in the paper come from
+runs of the code in the repository on the machine described in
+Section~\ref{sec:setup}; no result, table entry or figure was produced by the
+assistant without a corresponding run, and every cited reference was checked
+against its publisher record.

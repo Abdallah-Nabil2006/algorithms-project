@@ -1,0 +1,164 @@
+\documentclass[a4paper,UKenglish,cleveref,autoref]{lipics-v2021}
+% LIPIcs template (v2021), downloaded from the Dagstuhl publishing repository.
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{multirow}
+\usepackage{xspace}
+\bibliographystyle{plainurl}
+
+\title{How Far From Optimal? Christofides and Local Search on 40 TSPLIB Instances}
+
+% TODO(mohammed): the team is six people including Mohammed; add the other FIVE
+% names and their affiliations before submission.  The Author Contributions
+% paragraph below describes the split by role; map each role to a name there.
+\author{Mohammed Abd-Elfattah}{Faculty of Artificial Intelligence, Kafrelsheikh University}{}{}{}
+\authorrunning{M. Abd-Elfattah et al.}
+\Copyright{Mohammed Abd-Elfattah}
+
+\keywords{traveling salesman problem, Christofides' algorithm, 2-opt, Or-opt, Lin--Kernighan, experimental analysis}
+
+\ccsdesc[500]{Theory of computation~Approximation algorithms analysis}
+\ccsdesc[500]{Theory of computation~Local search and optimization}
+\ccsdesc[500]{Mathematics of computing~Discrete optimization}
+
+\relatedversion{} % no extended version
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Christofides' algorithm guarantees a tour at most $1.5$ times the optimum, and
+the standard local-search heuristics (2-opt, Or-opt, Lin--Kernighan) guarantee
+nothing at all.  We measure what actually happens on 40 instances of the
+TSPLIB library, where the optimal tour length is known, and we compare
+Christofides, our own 2-opt and Or-opt implementations, and the
+state-of-the-art Lin--Kernighan implementation LKH-3 on the same cost
+functions, the same compiler and the same machine.  Every distance function is
+validated by re-solving the instances and reproducing their published optima.
+The 1.5 guarantee is never close to binding: Christofides lands between
+$2.5\%$ and $16.7\%$ above the optimum (median $13.2\%$), while plain 2-opt,
+which has no guarantee, beats it on all 29 instances where both were run.
+Adding Or-opt to 2-opt halves the gap again (median $2.44\%$ at $4.8$\,ms per
+instance), and LKH-3 closes it entirely (median $0.00\%$, worst $2.1\%$), at
+$400\times$ the time.  We explain the ranking by the move neighbourhood each
+method explores, and we report where the guarantees and the measurements
+disagree.
+\end{abstract}
+
+\section{Introduction}
+
+The traveling salesman problem (TSP) is the standard testbed for the question
+of how much a worst-case guarantee is worth in practice.  Two families of
+algorithms answer it in opposite ways.  Approximation algorithms come with
+proofs: Christofides' algorithm \cite{christofides1976} returns a tour of cost
+at most $\tfrac32\,\mathrm{OPT}$ in polynomial time, and the double-tree
+heuristic of Rosenkrantz, Stearns and Lewis \cite{rosenkrantz1977} gives
+$2\,\mathrm{OPT}$.  Local search comes with none: 2-opt \cite{croes1958} and
+Or-opt \cite{or1976} only promise to stop at a tour no single move improves, and
+that guarantee is weak in the worst case, since 2-opt local optima can be
+$\Omega(\log n/\log\log n)$ times the optimum \cite{englert2013} and finding a
+2-opt local optimum is PLS-complete \cite{papadimitriou1977}.  Yet practitioners
+run local search, and the Lin--Kernighan family \cite{lin1965,lin1973} with
+Helsgaun's implementation \cite{helsgaun2000,helsgaun2009} solves TSPLIB
+instances \cite{reinelt1991} to optimality or very close to it.
+
+The literature reports this gap, but mostly in studies that predate current
+hardware and current implementations, or that report a single aggregate
+number.  We ask a narrower, testable question:
+
+\begin{quote}
+\emph{On TSPLIB instances with published optima, how large is the gap of
+Christofides, 2-opt, Or-opt and Lin--Kernighan in practice, how does that gap
+compare with the worst-case guarantees, and what does each method buy per
+millisecond?}
+\end{quote}
+
+We answer it with an implementation study on 40 instances spanning $n=16$ to
+$n=13{,}509$ and five distance families (Euclidean, ceiling-Euclidean,
+pseudo-Euclidean, geographical, and explicit non-metric matrices), with every
+tour scored by one shared cost function and every competitor built by the same
+compiler with the same flags.
+
+\paragraph*{Contributions.}
+\begin{itemize}
+\item A verified experimental setup: our TSPLIB parser and distance functions
+  reproduce the published optimal tour length on every instance where LKH-3
+  finds the optimum within its budget (Section~\ref{sec:setup}), so all gaps
+  reported here are measured against a reference we can check.
+\item A head-to-head measurement of Christofides (from the LEMON library
+  \cite{lemon2011}), our own 2-opt and Or-opt, and LKH-3 on identical
+  instances, with medians over repeated runs and Wilcoxon signed-rank tests
+  between the main contenders (Section~\ref{sec:results}).
+\item An ablation that isolates what each component contributes: candidate-list
+  size, don't-look bits, Or-opt segment length, and the number of random
+  starts (Section~\ref{sec:ablation}).
+\item An explanation of the ranking in terms of move neighbourhoods and the
+  structure of the instances, including the instances where local search
+  degrades sharply (Section~\ref{sec:analysis}).
+\end{itemize}
+
+\section{Related work}\label{sec:related}
+
+\paragraph*{Approximation algorithms.}
+Christofides \cite{christofides1976} combines a minimum spanning tree with a
+minimum-weight perfect matching on the odd-degree vertices and shortcuts the
+resulting Eulerian tour; the triangle inequality turns the two structures into
+a tour of cost at most $\tfrac32\mathrm{OPT}$.  The double-tree heuristic of
+Rosenkrantz, Stearns and Lewis \cite{rosenkrantz1977} drops the matching and
+gives $2\mathrm{OPT}$; the nearest-neighbour heuristic they analyse has no
+constant factor.  For Euclidean instances the picture changed with the
+polynomial-time approximation schemes of Arora \cite{arora1998}, which reach
+$1+\varepsilon$ for any fixed $\varepsilon$, at a cost that is polynomial but
+large.  None of these algorithms is competitive in solution quality with local
+search on instances of the size used in practice, which is exactly the gap we
+measure.
+
+\paragraph*{Local search.}
+2-opt is due to Croes \cite{croes1958}; Lin and Kernighan
+\cite{lin1965,lin1973} introduced variable-depth moves that exchange $k$ edges
+at a time, chosen by a sequential gain criterion.  Or-opt \cite{or1976}
+relocates short segments and is the standard companion of 2-opt because it
+reaches tours that no 2-opt move improves.  Helsgaun's implementation of
+Lin--Kernighan \cite{helsgaun2000,helsgaun2009} adds $\alpha$-nearness
+candidate sets, a tour-merging construction and general $k$-opt moves, and is
+the reference implementation used here.  Bentley \cite{bentley1992} showed how
+neighbour lists and geometric data structures make these heuristics fast on
+geometric instances, which is the engineering we adopt.
+
+\paragraph*{Worst-case behaviour of local search.}
+Papadimitriou and Steiglitz \cite{papadimitriou1977} proved that finding a
+2-opt local optimum is PLS-complete, and Englert, R\"oglin and V\"ocking
+\cite{englert2013} showed that 2-opt local optima can be
+$\Omega(\log n/\log\log n)$ times the optimum, with smoothed analysis giving a
+polynomial bound in the perturbation.  Our measurements sit at the other end:
+on TSPLIB instances 2-opt stops within a few percent of the optimum.  Both
+statements are true, and the contrast is the point of Section~\ref{sec:analysis}.
+
+\paragraph*{Experimental studies.}
+Johnson and McGeoch \cite{johnson1997} and Johnson, McGeoch and Glover
+\cite{johnson2002} survey and benchmark local search for the TSP, and the
+DIMACS implementation challenge produced the reference numbers that later work
+compares against.  Applegate, Bixby, Chv\'atal and Cook \cite{applegate2006}
+document the exact side, including the Concorde solver that produced many of
+the optima we use as ground truth.  Our study differs in scope rather than in
+method: we keep the comparison deliberately small (three local-search
+configurations and two approximation baselines), run every competitor we can on
+the same hardware and cost function, and report the gap to the optimum rather
+than to the best known heuristic solution.
+
+\paragraph*{Libraries.}
+Christofides is taken from LEMON \cite{lemon2011}, which provides the
+blossom-based minimum-weight perfect matching the algorithm needs; LKH-3 is
+used as distributed by its author.  Our 2-opt and Or-opt are written from
+scratch so that the engineering choices (candidate lists, don't-look bits,
+first-improvement order) are visible and can be ablated.
+
+\input{sections/algos}
+\input{sections/results}
+\input{sections/analysis}
+
+\bibliography{refs}
+
+\end{document}

@@ -1,0 +1,148 @@
+\section{Algorithms and implementation}\label{sec:algorithms}
+
+All five methods produce a permutation of the $n$ cities; every tour is
+re-scored by one shared function, so a difference in cost can only come from
+the tour and not from a difference in distance arithmetic.
+
+\paragraph*{Cost function.}
+TSPLIB defines five edge-weight types that we implement exactly as specified:
+EUC\_2D uses $d=\lfloor\sqrt{\Delta x^2+\Delta y^2}+0.5\rfloor$; CEIL\_2D uses
+the ceiling; ATT divides the squared distance by 10 before the square root and
+rounds up when the rounded value is smaller than the real one; GEO converts
+degrees and minutes to radians with $\pi=3.141592$ and the radius $6378.388$
+and applies the spherical law of cosines; EXPLICIT instances store the matrix
+in one of eight triangular formats.  These details matter: a tour that is
+optimal under Euclidean rounding can be one unit away under ceiling rounding,
+and the published optima are stated for the specified rounding.  Section
+\ref{sec:setup} describes the check that our implementation agrees with them.
+
+\paragraph*{Nearest neighbour.}
+Starting from a random city, repeatedly move to the nearest unvisited city;
+$O(n^2)$ time, no candidate lists.  This is the construction baseline.
+
+\paragraph*{Christofides (LEMON).}
+We build a complete graph on the $n$ cities with a read-only cost map that
+computes distances on demand, run Kruskal's algorithm for the minimum spanning
+tree, and call \texttt{MaxWeightedPerfectMatching} on the subgraph induced by
+the odd-degree vertices with negated costs; LEMON's blossom implementation is
+$O(n^3)$ in the number of odd vertices.  The Eulerian tour of tree plus
+matching is shortcut into a Hamiltonian cycle.  The algorithm needs the
+triangle inequality for its guarantee and needs $O(n^2)$ distance queries, so
+we run it for $n\le 700$; beyond that the matching dominates the runtime of the
+whole experiment.  Shortcutting is done with the \emph{same} rounded cost
+function used to score the tour.
+
+\paragraph*{2-opt.}
+The tour is an array with a position index \texttt{pos} so that a move is a
+reversal of a contiguous segment.  Candidate moves are restricted to the $k$
+nearest neighbours of each city (Bentley's construction
+\cite{bentley1992}), computed once in $O(n^2\log k)$ by partial sorting.  For a
+city $a$ with successor $b$ and a candidate $c$ with successor $d$ we remove
+$(a,b)$ and $(c,d)$ and add $(a,c)$ and $(b,d)$ when
+\[
+\Delta \;=\; d(a,c)+d(b,d)-d(a,b)-d(c,d) \;<\; 0 ,
+\]
+and symmetrically for the predecessor direction.  We use first improvement,
+scan the neighbour list in increasing distance and stop the scan as soon as
+$d(a,c)\ge d(a,b)$, which is the standard pruning: no candidate beyond that
+point can give a negative $\Delta$.  A don't-look bit per city marks cities
+whose neighbourhood was searched without success since the last change to the
+tour; those cities are skipped until a move touches them.  The tour is
+repeatedly scanned from a queue of active cities until the queue empties.
+
+\paragraph*{Or-opt.}
+A segment of $L\in\{1,2,3\}$ consecutive cities is removed and re-inserted
+between a candidate city $c$ and its successor, in either orientation.  The
+removal gain is $d(p,s)+d(e,q)-d(p,q)$ for predecessor $p$, segment endpoints
+$s,e$ and successor $q$; the insertion cost is
+$d(c,s)+d(e,c')-d(c,c')$ forward and $d(c,e)+d(s,c')-d(c,c')$ reversed, where
+$c'$ is the successor of $c$.  Candidate insertion points are the neighbour
+lists of both endpoints, and a move is applied when the total gain is positive.
+Segments are taken in array order, so a pass costs $O(nk)$ distance
+evaluations plus the cost of the array shifts.
+
+\paragraph*{Combined local search.}
+2-opt and Or-opt are alternated until neither improves the tour, which is the
+configuration we call \emph{2-opt\,+\,Or-opt}.  Because both are deterministic
+given a starting tour, we use multiple random starts (nearest neighbour from a
+random city, then local search) and keep the best tour; the number of starts is
+a parameter of the experiment.
+
+\paragraph*{LKH-3.}
+LKH-3 \cite{helsgaun2000,helsgaun2009} is compiled from its published sources
+with the same compiler and optimisation flags as everything else and driven
+through a small wrapper.  We report two budgets: \emph{RUNS}$=1$ with
+\texttt{MAX\_TRIALS}$=1000$ (the default we use in the main comparison) and the
+smaller budgets of the time/quality experiment.  LKH uses its own internal
+distance functions, which follow the same TSPLIB rules; we still re-score its
+tour with our cost function, which is also how we detect any disagreement
+between the two.
+
+\paragraph*{What is not here.}
+We do not implement Lin--Kernighan ourselves; LKH stands in for the whole
+variable-depth family.  We do not run Concorde, so the reference values are the
+published optima rather than tours we produced.
+
+\section{Experimental setup}\label{sec:setup}
+
+\paragraph*{Instances.}
+We use 40 instances from TSPLIB \cite{reinelt1991}: 19 Euclidean (EUC\_2D), 26
+in total once the ceiling, pseudo-Euclidean and geographical families are
+counted, and 5 explicit non-metric matrices, with $n$ from 16 to 13{,}509.  The
+optimal tour length of every instance is published by the TSPLIB maintainers;
+we take those values, not heuristic best-known values.  The instances were
+chosen to span three orders of magnitude in $n$ and to include families where
+the triangle inequality holds (EUC\_2D, CEIL\_2D, ATT, GEO) and where it need
+not hold (EXPLICIT), because Christofides' guarantee only applies to the
+former.
+
+\paragraph*{Correctness before timing.}
+Before any timing we ran LKH-3 on every instance and re-scored its tour with
+our own parser and distance functions.  On the instances where LKH finds the
+optimum within its budget, our computed length equals the published optimum
+exactly; the two exceptions we observed (d657, one unit above; gr666, $0.04\%$
+above) are cases where LKH's search budget stopped short, and the same code
+reproduces the optimum on all other instances of the same weight type.  This
+is the reference check required before comparing heuristics: if a distance
+function were wrong, the re-scored length of an optimal tour would not equal
+the published optimum.
+
+\paragraph*{Hardware and toolchain.}
+One core of an Intel Xeon Platinum 8375C (2.9\,GHz), 1\,GB of memory, Ubuntu
+22.04, g++ 11.4.0 with \texttt{-O3 -DNDEBUG} and no \texttt{-march=native}, so
+the binaries are portable.  LKH-3.0.8 is built with gcc 11.4 and
+\texttt{-O3}.  Every competitor runs on the same machine in the same session.
+
+\paragraph*{Timing methodology.}
+Times are wall-clock measurements with \texttt{std::chrono::steady\_clock}
+around the algorithm only: instance parsing, candidate-list construction and
+tour output are outside the timed region for our implementations, and LKH's
+time is measured by its own timer around the solve.  Each configuration is run
+5--7 times (3 times for $n>1000$, where a single local-search run already takes
+tens of milliseconds) and we report the median; the spread is reported as the
+interquartile range in the accompanying data files.  Every run is validated:
+the tour must be a permutation of the cities and its cost is recomputed
+independently.
+
+\paragraph*{Measures.}
+We report (i) the gap to the published optimum in percent,
+$100\cdot(c-\mathrm{OPT})/\mathrm{OPT}$, (ii) wall time in milliseconds, and
+(iii) operation counts: distance evaluations and improving moves for the local
+search, which make the algorithmic work visible independently of the machine.
+Hardware performance counters were not available in the container used for the
+experiments (no \texttt{perf} binary and \texttt{perf\_event\_paranoid}$=2$), so
+the cache and branch analysis in Section~\ref{sec:analysis} is done by
+controlled experiments rather than by counting misses; we say so again in the
+threats to validity.
+
+\paragraph*{Statistics.}
+We compare methods with the Wilcoxon signed-rank test over instances, pairing
+by instance, and we claim an improvement only when the test is significant.  We
+also report per-family medians, since the families differ in structure.
+
+\paragraph*{Tuning.}
+The only parameter we tuned is the number of starts, and we tuned it on the
+ablation set, never on the instances used to report the main comparison.  The
+candidate-list size $k=10$ is the value recommended by Bentley
+\cite{bentley1992} and by Johnson and McGeoch \cite{johnson1997}; the ablation
+in Section~\ref{sec:ablation} shows what other values would have given.

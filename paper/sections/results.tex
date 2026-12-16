@@ -1,0 +1,157 @@
+\section{Results}\label{sec:results}
+
+\input{tables/numbers}
+
+\paragraph*{The main comparison.}
+Table~\ref{tab:main} reports, for every instance, the gap to the published
+optimum and the median wall time of each method.  Table~\ref{tab:summary}
+aggregates the same data.  Three facts stand out.
+
+First, the approximation guarantee is nowhere near binding.  Christofides
+returns tours between \gapChrMin\% and \gapChrWorst\% above the optimum, with a
+median of \gapChrMed\% over the \nChristofides{} instances on which we ran it.
+The guarantee permits $50\%$; the worst instance we observed uses a third of
+that.
+
+Second, 2-opt, which has no guarantee, beats Christofides on \winTwoOptvsChr{}
+instances.  Its median gap is \gapTwoOptMed\% and it is about as expensive
+(\timeChr\,ms versus \timeTwoOpt\,ms).  Or-opt alone is much weaker
+(\gapOrOptMed\% median), but adding it to 2-opt cuts the gap to
+\gapTwoOrMed\% (mean \gapTwoOrMean\%) at \timeTwoOr\,ms.
+
+Third, LKH-3 is in a different regime: median gap \gapLKHMed\%, mean
+\gapLKHMean\%, worst \gapLKHWorst\%, at \timeLKH\,ms per instance.  Every
+improvement we claim is significant: the Wilcoxon signed-rank test gives
+$p=\pTwoOptTwoOr$ for 2-opt versus 2-opt\,+\,Or-opt
+($n=\nTwoOptTwoOr$ instances), $p=\pChrTwoOr$ for Christofides versus
+2-opt\,+\,Or-opt ($n=\nChrTwoOr$), and $p=\pTwoOrLKH$ for 2-opt\,+\,Or-opt
+versus LKH-3 ($n=\nTwoOrLKH$); see Table~\ref{tab:stats}.
+
+\begin{table}[t]
+\centering
+\resizebox{\textwidth}{!}{\input{tables/main_table}}
+\caption{Gap to the published optimum (in \%) and median wall time (ms) for
+each instance and method.  Best gap in each row in bold.  ``--'' means the
+method was not run on that instance (Christofides for $n>700$, or a family not
+included in that tier).  Instance families: EUC = Euclidean, GEO =
+geographical, ATT = pseudo-Euclidean, CEIL = ceiling-Euclidean, EXPL =
+explicit matrix (non-metric).}
+\label{tab:main}
+\end{table}
+
+\begin{table}[t]
+\centering
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\input{tables/summary_table}
+\caption{Per-method aggregates over all instances on which the method was run.}
+\label{tab:summary}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}
+\centering
+\input{tables/stats_table}
+\caption{Paired Wilcoxon signed-rank tests over instances.}
+\label{tab:stats}
+\end{minipage}
+\end{table}
+
+\begin{table}[t]
+\centering
+\resizebox{\textwidth}{!}{\input{tables/family_table}}
+\caption{Median gap (\%) by distance family, with the number of instances in
+parentheses.  The EXPLICIT family need not satisfy the triangle inequality, so
+Christofides' guarantee does not apply there; it is also where 2-opt does
+unusually well.}
+\label{tab:family}
+\end{table}
+
+\paragraph*{Scaling.}
+Figure~\ref{fig:time} plots the median time against $n$ on log--log axes and
+fits a power law to each method.  The measured exponents are
+$n^{\slopeTwoOr}$ for 2-opt\,+\,Or-opt, $n^{\slopeTwoOpt}$ for 2-opt alone,
+$n^{\slopeOrOpt}$ for Or-opt, $n^{\slopeNN}$ for nearest neighbour,
+$n^{\slopeChr}$ for Christofides and $n^{\slopeLKH}$ for LKH-3 (fits with
+$R^2$ between \rTwoOrOpt{} and \rTwoChr).  Two of these deserve comment.
+Nearest neighbour is $O(n^2)$ in the textbook but measures $n^{\slopeNN}$,
+because the inner scan stops as soon as the tour is nearly complete.  LKH's
+measured exponent is lower than its worst case because its candidate sets keep
+each trial roughly linear in $n$; the constant, however, is two to three orders
+of magnitude larger than ours, which is what the time column of
+Table~\ref{tab:main} shows.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\textwidth]{figures/time_vs_n.pdf}
+\caption{Median wall time against instance size, log--log, with a fitted
+exponent per method.  The vertical position of LKH-3 reflects its
+\texttt{MAX\_TRIALS}$=1000$ budget, not a per-trial cost.}
+\label{fig:time}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\textwidth]{figures/gap_vs_n.pdf}
+\caption{Gap to the optimum against instance size.  The gap of the local-search
+methods grows slowly with $n$; Christofides' gap is flat and large.}
+\label{fig:gap}
+\end{figure}
+
+\subsection{Ablation}\label{sec:ablation}
+
+Table~\ref{tab:ablation} varies one component of the local search at a time on
+\ablInstances{} instances ($n$ from 101 to 1002), with five repetitions per
+configuration and five random starts.
+
+\begin{table}[t]
+\centering
+\input{tables/ablation_table}
+\caption{Ablation of the local search (median over the ablation instances).}
+\label{tab:ablation}
+\end{table}
+
+\paragraph*{Or-opt is what buys the accuracy.}
+With 2-opt only (\texttt{seg=0}) the median gap is \ablSegZero\%; adding
+segments of length 1, 2 and 3 gives \ablSegOne\%, \ablSegTwo\% and
+\ablSegThree\%.  Most of the gain comes from length-1 relocations, which reach
+tours that 2-opt cannot: a 2-opt move reverses a whole segment, whereas
+relocating a single city keeps the orientation of everything else.
+
+\paragraph*{Candidate-list size saturates.}
+$k=5$ gives \ablKfive\%, $k=10$ gives \ablSegThree\%, $k=20$ gives
+\ablKtwenty\% and $k=40$ gives \ablKforty\%, for \ablKfortyTime\,ms against
+\ablSegThreeTime\,ms.  Doubling from 20 to 40 buys nothing measurable and costs
+60\% more time, which is why $k=10$ is our default.
+
+\paragraph*{Don't-look bits do not change quality, and at this size they do not
+even save time.}
+Turning them off leaves the median gap at \ablNoDlb\% (identical to
+\ablSegThree\%) and the median time at \ablNoDlbTime\,ms against
+\ablSegThreeTime\,ms with them on.  The bits are cheap bookkeeping that pays off
+when a search makes many passes over a large tour; on instances of a few
+hundred cities the extra branches cost as much as they save.  We keep them on
+because they bound the work on large instances, and we report this honestly
+rather than claiming a speedup we did not measure.
+
+\subsection{Quality versus time}\label{sec:tradeoff}
+
+Figure~\ref{fig:tradeoff} places both families on one axis: gap against time.
+For local search we vary the number of random starts; for LKH we vary
+\texttt{MAX\_TRIALS}.  On the \trInstances{} instances of this experiment,
+one start gives \trStartsOne\% in \trStartsOneTime\,ms, five give
+\trStartsFive\% in \trStartsFiveTime\,ms, twenty give \trStartsTwenty\% in
+\trStartsTwentyTime\,ms, and fifty give \trStartsFifty\% in
+\trStartsFiftyTime\,ms: the returns die after about twenty starts, and the
+remaining gap is the quality of the 2-opt\,+\,Or-opt neighbourhood itself, not
+of the starting tour.  LKH with only ten trials already reaches
+\trLkhTen\% in \trLkhTenTime\,ms, and with a thousand trials \trLkhThousand\%
+in \trLkhThousandTime\,ms.  The honest reading is that LKH dominates the
+frontier everywhere except at the very cheapest end, where our local search
+answers in under a millisecond.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\textwidth]{figures/tradeoff.pdf}
+\caption{Gap against wall time as the effort parameter is varied (labels give
+the configuration).  Lower-left is better.}
+\label{fig:tradeoff}
+\end{figure}
