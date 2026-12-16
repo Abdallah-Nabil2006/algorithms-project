@@ -1,0 +1,503 @@
+{
+ "instances": [
+  {
+   "file": "gr17.tsp",
+   "name": "gr17",
+   "n": 17,
+   "ewt": "EXPLICIT",
+   "opt": 2085,
+   "tier": "A",
+   "family": "explicit"
+  },
+  {
+   "file": "dantzig42.tsp",
+   "name": "dantzig42",
+   "n": 42,
+   "ewt": "EXPLICIT",
+   "opt": 699,
+   "tier": "A",
+   "family": "explicit"
+  },
+  {
+   "file": "att48.tsp",
+   "name": "att48",
+   "n": 48,
+   "ewt": "ATT",
+   "opt": 10628,
+   "tier": "A",
+   "family": "att"
+  },
+  {
+   "file": "gr48.tsp",
+   "name": "gr48",
+   "n": 48,
+   "ewt": "EXPLICIT",
+   "opt": 5046,
+   "tier": "A",
+   "family": "explicit"
+  },
+  {
+   "file": "eil51.tsp",
+   "name": "eil51",
+   "n": 51,
+   "ewt": "EUC_2D",
+   "opt": 426,
+   "tier": "A",
+   "family": "euclidean"
+  },
+  {
+   "file": "berlin52.tsp",
+   "name": "berlin52",
+   "n": 52,
+   "ewt": "EUC_2D",
+   "opt": 7542,
+   "tier": "A",
+   "family": "euclidean"
+  },
+  {
+   "file": "ulysses16.tsp",
+   "name": "ulysses16",
+   "n": 16,
+   "ewt": "GEO",
+   "opt": 6859,
+   "tier": "A",
+   "family": "geo"
+  },
+  {
+   "file": "st70.tsp",
+   "name": "st70",
+   "n": 70,
+   "ewt": "EUC_2D",
+   "opt": 675,
+   "tier": "A",
+   "family": "euclidean"
+  },
+  {
+   "file": "eil76.tsp",
+   "name": "eil76",
+   "n": 76,
+   "ewt": "EUC_2D",
+   "opt": 538,
+   "tier": "A",
+   "family": "euclidean"
+  },
+  {
+   "file": "gr96.tsp",
+   "name": "gr96",
+   "n": 96,
+   "ewt": "GEO",
+   "opt": 55209,
+   "tier": "A",
+   "family": "geo"
+  },
+  {
+   "file": "rat99.tsp",
+   "name": "rat99",
+   "n": 99,
+   "ewt": "EUC_2D",
+   "opt": 1211,
+   "tier": "A",
+   "family": "euclidean"
+  },
+  {
+   "file": "kroA100.tsp",
+   "name": "kroA100",
+   "n": 100,
+   "ewt": "EUC_2D",
+   "opt": 21282,
+   "tier": "A",
+   "family": "euclidean"
+  },
+  {
+   "file": "eil101.tsp",
+   "name": "eil101",
+   "n": 101,
+   "ewt": "EUC_2D",
+   "opt": 629,
+   "tier": "A",
+   "family": "euclidean"
+  },
+  {
+   "file": "lin105.tsp",
+   "name": "lin105",
+   "n": 105,
+   "ewt": "EUC_2D",
+   "opt": 14379,
+   "tier": "A",
+   "family": "euclidean"
+  },
+  {
+   "file": "ch130.tsp",
+   "name": "ch130",
+   "n": 130,
+   "ewt": "EUC_2D",
+   "opt": 6110,
+   "tier": "A",
+   "family": "euclidean"
+  },
+  {
+   "file": "u159.tsp",
+   "name": "u159",
+   "n": 159,
+   "ewt": "EUC_2D",
+   "opt": 42080,
+   "tier": "A",
+   "family": "euclidean"
+  },
+  {
+   "file": "d198.tsp",
+   "name": "d198",
+   "n": 198,
+   "ewt": "EUC_2D",
+   "opt": 15780,
+   "tier": "A",
+   "family": "euclidean"
+  },
+  {
+   "file": "kroA200.tsp",
+   "name": "kroA200",
+   "n": 200,
+   "ewt": "EUC_2D",
+   "opt": 29368,
+   "tier": "A",
+   "family": "euclidean"
+  },
+  {
+   "file": "gil262.tsp",
+   "name": "gil262",
+   "n": 262,
+   "ewt": "EUC_2D",
+   "opt": 2378,
+   "tier": "B",
+   "family": "euclidean"
+  },
+  {
+   "file": "a280.tsp",
+   "name": "a280",
+   "n": 280,
+   "ewt": "EUC_2D",
+   "opt": 2579,
+   "tier": "B",
+   "family": "euclidean"
+  },
+  {
+   "file": "lin318.tsp",
+   "name": "lin318",
+   "n": 318,
+   "ewt": "EUC_2D",
+   "opt": 42029,
+   "tier": "B",
+   "family": "euclidean"
+  },
+  {
+   "file": "pcb442.tsp",
+   "name": "pcb442",
+   "n": 442,
+   "ewt": "EUC_2D",
+   "opt": 50778,
+   "tier": "B",
+   "family": "euclidean"
+  },
+  {
+   "file": "att532.tsp",
+   "name": "att532",
+   "n": 532,
+   "ewt": "ATT",
+   "opt": 27686,
+   "tier": "B",
+   "family": "att"
+  },
+  {
+   "file": "ali535.tsp",
+   "name": "ali535",
+   "n": 535,
+   "ewt": "GEO",
+   "opt": 202339,
+   "tier": "B",
+   "family": "geo"
+  },
+  {
+   "file": "si535.tsp",
+   "name": "si535",
+   "n": 535,
+   "ewt": "EXPLICIT",
+   "opt": 48450,
+   "tier": "B",
+   "family": "explicit"
+  },
+  {
+   "file": "pa561.tsp",
+   "name": "pa561",
+   "n": 561,
+   "ewt": "EXPLICIT",
+   "opt": 2763,
+   "tier": "B",
+   "family": "explicit"
+  },
+  {
+   "file": "rat575.tsp",
+   "name": "rat575",
+   "n": 575,
+   "ewt": "EUC_2D",
+   "opt": 6773,
+   "tier": "B",
+   "family": "euclidean"
+  },
+  {
+   "file": "d657.tsp",
+   "name": "d657",
+   "n": 657,
+   "ewt": "EUC_2D",
+   "opt": 48912,
+   "tier": "B",
+   "family": "euclidean"
+  },
+  {
+   "file": "gr666.tsp",
+   "name": "gr666",
+   "n": 666,
+   "ewt": "GEO",
+   "opt": 294358,
+   "tier": "B",
+   "family": "geo"
+  },
+  {
+   "file": "rat783.tsp",
+   "name": "rat783",
+   "n": 783,
+   "ewt": "EUC_2D",
+   "opt": 8806,
+   "tier": "B",
+   "family": "euclidean"
+  },
+  {
+   "file": "dsj1000.tsp",
+   "name": "dsj1000",
+   "n": 1000,
+   "ewt": "CEIL_2D",
+   "opt": 18660188,
+   "tier": "B",
+   "family": "ceil"
+  },
+  {
+   "file": "pr1002.tsp",
+   "name": "pr1002",
+   "n": 1002,
+   "ewt": "EUC_2D",
+   "opt": 259045,
+   "tier": "B",
+   "family": "euclidean"
+  },
+  {
+   "file": "u1060.tsp",
+   "name": "u1060",
+   "n": 1060,
+   "ewt": "EUC_2D",
+   "opt": 224094,
+   "tier": "C",
+   "family": "euclidean"
+  },
+  {
+   "file": "pcb1173.tsp",
+   "name": "pcb1173",
+   "n": 1173,
+   "ewt": "EUC_2D",
+   "opt": 56892,
+   "tier": "C",
+   "family": "euclidean"
+  },
+  {
+   "file": "rl1304.tsp",
+   "name": "rl1304",
+   "n": 1304,
+   "ewt": "EUC_2D",
+   "opt": 252948,
+   "tier": "C",
+   "family": "euclidean"
+  },
+  {
+   "file": "fl1577.tsp",
+   "name": "fl1577",
+   "n": 1577,
+   "ewt": "EUC_2D",
+   "opt": 22249,
+   "tier": "C",
+   "family": "euclidean"
+  },
+  {
+   "file": "u1817.tsp",
+   "name": "u1817",
+   "n": 1817,
+   "ewt": "EUC_2D",
+   "opt": 57201,
+   "tier": "C",
+   "family": "euclidean"
+  },
+  {
+   "file": "pr2392.tsp",
+   "name": "pr2392",
+   "n": 2392,
+   "ewt": "EUC_2D",
+   "opt": 378032,
+   "tier": "C",
+   "family": "euclidean"
+  },
+  {
+   "file": "pcb3038.tsp",
+   "name": "pcb3038",
+   "n": 3038,
+   "ewt": "EUC_2D",
+   "opt": 137694,
+   "tier": "C",
+   "family": "euclidean"
+  },
+  {
+   "file": "fl3795.tsp",
+   "name": "fl3795",
+   "n": 3795,
+   "ewt": "EUC_2D",
+   "opt": 28772,
+   "tier": "C",
+   "family": "euclidean"
+  },
+  {
+   "file": "pla7397.tsp",
+   "name": "pla7397",
+   "n": 7397,
+   "ewt": "CEIL_2D",
+   "opt": 23260728,
+   "tier": "C",
+   "family": "ceil"
+  }
+ ],
+ "ablation": [
+  {
+   "file": "eil101.tsp",
+   "name": "eil101",
+   "n": 101,
+   "ewt": "EUC_2D",
+   "opt": 629,
+   "tier": "A",
+   "family": "euclidean"
+  },
+  {
+   "file": "kroA100.tsp",
+   "name": "kroA100",
+   "n": 100,
+   "ewt": "EUC_2D",
+   "opt": 21282,
+   "tier": "A",
+   "family": "euclidean"
+  },
+  {
+   "file": "a280.tsp",
+   "name": "a280",
+   "n": 280,
+   "ewt": "EUC_2D",
+   "opt": 2579,
+   "tier": "B",
+   "family": "euclidean"
+  },
+  {
+   "file": "lin318.tsp",
+   "name": "lin318",
+   "n": 318,
+   "ewt": "EUC_2D",
+   "opt": 42029,
+   "tier": "B",
+   "family": "euclidean"
+  },
+  {
+   "file": "pcb442.tsp",
+   "name": "pcb442",
+   "n": 442,
+   "ewt": "EUC_2D",
+   "opt": 50778,
+   "tier": "B",
+   "family": "euclidean"
+  },
+  {
+   "file": "att532.tsp",
+   "name": "att532",
+   "n": 532,
+   "ewt": "ATT",
+   "opt": 27686,
+   "tier": "B",
+   "family": "att"
+  },
+  {
+   "file": "rat783.tsp",
+   "name": "rat783",
+   "n": 783,
+   "ewt": "EUC_2D",
+   "opt": 8806,
+   "tier": "B",
+   "family": "euclidean"
+  },
+  {
+   "file": "pr1002.tsp",
+   "name": "pr1002",
+   "n": 1002,
+   "ewt": "EUC_2D",
+   "opt": 259045,
+   "tier": "B",
+   "family": "euclidean"
+  }
+ ],
+ "tradeoff": [
+  {
+   "file": "a280.tsp",
+   "name": "a280",
+   "n": 280,
+   "ewt": "EUC_2D",
+   "opt": 2579,
+   "tier": "B",
+   "family": "euclidean"
+  },
+  {
+   "file": "lin318.tsp",
+   "name": "lin318",
+   "n": 318,
+   "ewt": "EUC_2D",
+   "opt": 42029,
+   "tier": "B",
+   "family": "euclidean"
+  },
+  {
+   "file": "pcb442.tsp",
+   "name": "pcb442",
+   "n": 442,
+   "ewt": "EUC_2D",
+   "opt": 50778,
+   "tier": "B",
+   "family": "euclidean"
+  },
+  {
+   "file": "rat783.tsp",
+   "name": "rat783",
+   "n": 783,
+   "ewt": "EUC_2D",
+   "opt": 8806,
+   "tier": "B",
+   "family": "euclidean"
+  },
+  {
+   "file": "pr1002.tsp",
+   "name": "pr1002",
+   "n": 1002,
+   "ewt": "EUC_2D",
+   "opt": 259045,
+   "tier": "B",
+   "family": "euclidean"
+  },
+  {
+   "file": "pr2392.tsp",
+   "name": "pr2392",
+   "n": 2392,
+   "ewt": "EUC_2D",
+   "opt": 378032,
+   "tier": "C",
+   "family": "euclidean"
+  }
+ ]
+}
