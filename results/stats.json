@@ -1,0 +1,108 @@
+{
+ "wilcoxon": {
+  "2opt_vs_2optoropt": {
+   "n": 39,
+   "statistic": 0.0,
+   "p": 1.140214479510659e-07,
+   "median_a": 4.9313,
+   "median_b": 2.4428
+  },
+  "christofides_vs_2optoropt": {
+   "n": 29,
+   "statistic": 0.0,
+   "p": 3.725290298461914e-09,
+   "median_a": 13.1776,
+   "median_b": 1.5548
+  },
+  "2optoropt_vs_lkh": {
+   "n": 38,
+   "statistic": 0.0,
+   "p": 3.6528331903032994e-07,
+   "median_a": 2.2949,
+   "median_b": 0.0
+  },
+  "oropt_vs_2optoropt": {
+   "n": 31,
+   "statistic": 0.0,
+   "p": 1.7343976283205784e-06,
+   "median_a": 11.5739,
+   "median_b": 1.7488
+  }
+ },
+ "summary": {
+  "nn": {
+   "n": 39,
+   "median_gap": 25.1137,
+   "mean_gap": 24.421123076923077,
+   "max_gap": 36.3376,
+   "min_gap": 3.806,
+   "median_time_ms": 0.1948
+  },
+  "christofides": {
+   "n": 29,
+   "median_gap": 13.1776,
+   "mean_gap": 12.561720689655171,
+   "max_gap": 16.7382,
+   "min_gap": 2.4785,
+   "median_time_ms": 1.1353
+  },
+  "2opt": {
+   "n": 39,
+   "median_gap": 4.9313,
+   "mean_gap": 5.29518205128205,
+   "max_gap": 10.922,
+   "min_gap": 0.0,
+   "median_time_ms": 1.1677
+  },
+  "oropt": {
+   "n": 31,
+   "median_gap": 11.5739,
+   "mean_gap": 11.979770967741937,
+   "max_gap": 19.8254,
+   "min_gap": 0.0,
+   "median_time_ms": 0.7934
+  },
+  "2optoropt": {
+   "n": 39,
+   "median_gap": 2.4428,
+   "mean_gap": 2.989071794871795,
+   "max_gap": 10.1263,
+   "min_gap": 0.0,
+   "median_time_ms": 4.7932
+  },
+  "lkh": {
+   "n": 39,
+   "median_gap": 0.0,
+   "mean_gap": 0.0634076923076923,
+   "max_gap": 2.0819,
+   "min_gap": 0.0,
+   "median_time_ms": 1885.7
+  }
+ },
+ "time_slopes": {
+  "nn": {
+   "slope": 1.7344833137570141,
+   "r2": 0.9281710027508672
+  },
+  "christofides": {
+   "slope": 1.9659074831505485,
+   "r2": 0.982130956749609
+  },
+  "2opt": {
+   "slope": 1.4720310652675022,
+   "r2": 0.8750095015292614
+  },
+  "oropt": {
+   "slope": 1.43706516778411,
+   "r2": 0.7554170663611848
+  },
+  "2optoropt": {
+   "slope": 1.1761285217426045,
+   "r2": 0.7816036818276564
+  },
+  "lkh": {
+   "slope": 1.6012205818780751,
+   "r2": 0.8130186797142079
+  }
+ }
+}
