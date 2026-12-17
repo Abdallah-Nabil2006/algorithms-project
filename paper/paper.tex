@@ -6,15 +6,18 @@
 \usepackage{multirow}
 \usepackage{xspace}
 \bibliographystyle{plainurl}
+\ArticleNo{1}
 
 \title{How Far From Optimal? Christofides and Local Search on 40 TSPLIB Instances}
 
-% TODO(mohammed): the team is six people including Mohammed; add the other FIVE
-% names and their affiliations before submission.  The Author Contributions
-% paragraph below describes the split by role; map each role to a name there.
-\author{Mohammed Abd-Elfattah}{Faculty of Artificial Intelligence, Kafrelsheikh University}{}{}{}
-\authorrunning{M. Abd-Elfattah et al.}
-\Copyright{Mohammed Abd-Elfattah}
+\author{Mohammed Abd-Elfattah Othman}{Faculty of Artificial Intelligence, Kafrelsheikh University}{}{}{}
+\author{Khaled Mohamed Abdel-Nabi Abd-Elfattah}{Faculty of Artificial Intelligence, Kafrelsheikh University}{}{}{}
+\author{Abdelrahman Ashraf Abd-Elfattah Hassan}{Faculty of Artificial Intelligence, Kafrelsheikh University}{}{}{}
+\author{Abdallah Nabil Awad Mohamed}{Faculty of Artificial Intelligence, Kafrelsheikh University}{}{}{}
+\author{Ammar Yasser Shoaib Ali}{Faculty of Artificial Intelligence, Kafrelsheikh University}{}{}{}
+\author{Mohamed Hossam Abdel-Wahab Mohamed}{Faculty of Artificial Intelligence, Kafrelsheikh University}{}{}{}
+\authorrunning{}
+\Copyright{Mohammed Abd-Elfattah Othman, Khaled Mohamed Abdel-Nabi Abd-Elfattah, Abdelrahman Ashraf Abd-Elfattah Hassan, Abdallah Nabil Awad Mohamed, Ammar Yasser Shoaib Ali, and Mohamed Hossam Abdel-Wahab Mohamed}
 
 \keywords{traveling salesman problem, Christofides' algorithm, 2-opt, Or-opt, Lin--Kernighan, experimental analysis}
 
@@ -27,6 +30,7 @@
 \begin{document}
 
 \maketitle
+\markboth{}{}
 
 \begin{abstract}
 Christofides' algorithm guarantees a tour at most $1.5$ times the optimum, and
@@ -81,7 +85,7 @@ pseudo-Euclidean, geographical, and explicit non-metric matrices), with every
 tour scored by one shared cost function and every competitor built by the same
 compiler with the same flags.
 
-\paragraph*{Contributions.}
+\textbf{Contributions.}
 \begin{itemize}
 \item A verified experimental setup: our TSPLIB parser and distance functions
   reproduce the published optimal tour length on every instance where LKH-3
@@ -101,7 +105,7 @@ compiler with the same flags.
 
 \section{Related work}\label{sec:related}
 
-\paragraph*{Approximation algorithms.}
+\textbf{Approximation algorithms.}
 Christofides \cite{christofides1976} combines a minimum spanning tree with a
 minimum-weight perfect matching on the odd-degree vertices and shortcuts the
 resulting Eulerian tour; the triangle inequality turns the two structures into
@@ -115,7 +119,7 @@ large.  None of these algorithms is competitive in solution quality with local
 search on instances of the size used in practice, which is exactly the gap we
 measure.
 
-\paragraph*{Local search.}
+\textbf{Local search.}
 2-opt is due to Croes \cite{croes1958}; Lin and Kernighan
 \cite{lin1965,lin1973} introduced variable-depth moves that exchange $k$ edges
 at a time, chosen by a sequential gain criterion.  Or-opt \cite{or1976}
@@ -127,7 +131,7 @@ the reference implementation used here.  Bentley \cite{bentley1992} showed how
 neighbour lists and geometric data structures make these heuristics fast on
 geometric instances, which is the engineering we adopt.
 
-\paragraph*{Worst-case behaviour of local search.}
+\textbf{Worst-case behaviour of local search.}
 Papadimitriou and Steiglitz \cite{papadimitriou1977} proved that finding a
 2-opt local optimum is PLS-complete, and Englert, R\"oglin and V\"ocking
 \cite{englert2013} showed that 2-opt local optima can be
@@ -136,7 +140,7 @@ polynomial bound in the perturbation.  Our measurements sit at the other end:
 on TSPLIB instances 2-opt stops within a few percent of the optimum.  Both
 statements are true, and the contrast is the point of Section~\ref{sec:analysis}.
 
-\paragraph*{Experimental studies.}
+\textbf{Experimental studies.}
 Johnson and McGeoch \cite{johnson1997} and Johnson, McGeoch and Glover
 \cite{johnson2002} survey and benchmark local search for the TSP, and the
 DIMACS implementation challenge produced the reference numbers that later work
@@ -148,7 +152,7 @@ configurations and two approximation baselines), run every competitor we can on
 the same hardware and cost function, and report the gap to the optimum rather
 than to the best known heuristic solution.
 
-\paragraph*{Libraries.}
+\textbf{Libraries.}
 Christofides is taken from LEMON \cite{lemon2011}, which provides the
 blossom-based minimum-weight perfect matching the algorithm needs; LKH-3 is
 used as distributed by its author.  Our 2-opt and Or-opt are written from
